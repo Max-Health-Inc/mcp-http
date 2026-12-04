@@ -23,6 +23,7 @@
   },
   "files": [
     "dist",
+    "db",
     "README.md",
     "CHANGELOG.md"
   ],

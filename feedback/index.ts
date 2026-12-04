@@ -19,7 +19,7 @@ export type {
   FeedbackStatus,
   NewFeedback,
 } from "./schema.js";
-export { FEEDBACK_TABLE_SQL, SqlFeedbackDesk } from "./store.js";
+export { SqlFeedbackDesk } from "./store.js";
 export type { FeedbackDb, FeedbackNotifier, FeedbackStatement } from "./store.js";
 export {
   SUBMIT_FEEDBACK_TOOL,

@@ -1,10 +1,10 @@
 import { Database } from "bun:sqlite";
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/server";
 import { handleMcpPost } from "../src/transport.js";
 import {
   FEEDBACK_POLICY,
-  FEEDBACK_TABLE_SQL,
   SqlFeedbackDesk,
   feedbackInstruction,
   feedbackSummary,
@@ -16,7 +16,7 @@ import { MODERN_META } from "./helpers/server.js";
 
 function sqliteDb(): { db: FeedbackDb; sqlite: Database } {
   const sqlite = new Database(":memory:");
-  sqlite.run(FEEDBACK_TABLE_SQL);
+  sqlite.run(readFileSync(new URL("../db/feedback.sql", import.meta.url), "utf8"));
   const db: FeedbackDb = {
     prepare(sql) {
       const statement = (values: unknown[]) => ({

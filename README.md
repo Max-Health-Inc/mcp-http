@@ -210,7 +210,6 @@ import {
 
 ```ts
 import {
-  FEEDBACK_TABLE_SQL, // put this in a migration
   SqlFeedbackDesk,
   feedbackInstruction,
   feedbackSummary,
@@ -233,7 +232,7 @@ registerFeedbackTool(server, {
 // and add feedbackInstruction("My Product") to the server instructions
 ```
 
-An account can send 10 reports an hour. A notifier that fails never loses the report.
+Create the table by applying `node_modules/@maxhealth.tech/mcp-http/db/feedback.sql` to the database on deploy; it is idempotent. An account can send 10 reports an hour. A notifier that fails never loses the report.
 
 ## Request lifecycle
 

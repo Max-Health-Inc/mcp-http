@@ -21,36 +21,13 @@ export interface FeedbackDb {
 /** Tells the team about stored feedback; it may fail, the report stays. */
 export type FeedbackNotifier = (record: FeedbackRecord) => Promise<void>;
 
-/** The table the store writes, for a product's migrations. */
-export const FEEDBACK_TABLE_SQL = `CREATE TABLE IF NOT EXISTS feedback (
-  id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  created_at      INTEGER NOT NULL,
-  updated_at      INTEGER NOT NULL,
-  account_id      TEXT NOT NULL,
-  member_id       TEXT,
-  kind            TEXT NOT NULL CHECK (kind IN ('missing_capability', 'bug', 'wrong_result', 'idea')),
-  severity        TEXT CHECK (severity IN ('blocking', 'workaround', 'nice_to_have')),
-  request         TEXT NOT NULL,
-  attempted       TEXT NOT NULL DEFAULT '',
-  missing         TEXT NOT NULL,
-  subject         TEXT,
-  client_name     TEXT,
-  client_version  TEXT,
-  server_version  TEXT NOT NULL,
-  locale          TEXT,
-  status          TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'planned', 'done', 'wontfix'))
-);
-CREATE INDEX IF NOT EXISTS idx_feedback_account ON feedback (account_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback (status, created_at);
-`;
-
 const INSERT = `INSERT INTO feedback (created_at, updated_at, account_id, member_id, kind, severity, request, attempted, missing, subject,
   client_name, client_version, server_version, locale) VALUES (?1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) RETURNING id`;
 
 const CountRow = z.object({ n: z.number() });
 const IdRow = z.object({ id: z.number() });
 
-/** Feedback kept in a D1 (SQLite) table, at most {@link FEEDBACK_POLICY.perAccount} per account and window, then handed to the notifier. */
+/** Feedback kept in the D1 (SQLite) table `db/feedback.sql` creates, at most {@link FEEDBACK_POLICY.perAccount} per account and window, then handed to the notifier. */
 export class SqlFeedbackDesk implements FeedbackDesk {
   constructor(
     private readonly db: FeedbackDb,
