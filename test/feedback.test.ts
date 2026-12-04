@@ -86,6 +86,29 @@ function serverWith(desk: SqlFeedbackDesk, accountId = "acct-1"): McpServer {
 }
 
 describe("submit_feedback", () => {
+  it("asks a caller who is not signed in to sign in, and stores nothing", async () => {
+    const { db, sqlite } = sqliteDb();
+    const server = new McpServer({ name: "chess", version: "1.0.0" });
+    let signedIn: string | undefined;
+    registerFeedbackTool(server, {
+      product: "Chess",
+      desk: new SqlFeedbackDesk(db),
+      caller: () => (signedIn ? { accountId: signedIn } : undefined),
+      serverVersion: "1.0.0",
+    });
+
+    const refused = await call(server, REPORT);
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]?.text).toContain("Sign in");
+    expect(sqlite.query("SELECT COUNT(*) AS n FROM feedback").get()).toEqual({ n: 0 });
+
+    signedIn = "acct-7";
+    expect((await call(server, REPORT)).isError).toBeFalsy();
+    expect(sqlite.query("SELECT account_id FROM feedback").get()).toEqual({
+      account_id: "acct-7",
+    });
+  });
+
   it("stores the report with who sent it and answers with its number", async () => {
     const { db, sqlite } = sqliteDb();
     const result = await call(serverWith(new SqlFeedbackDesk(db)), {

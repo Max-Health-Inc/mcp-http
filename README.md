@@ -221,7 +221,8 @@ const desk = new SqlFeedbackDesk(env.DB, async (record) => {
   await sendMail(env.FEEDBACK_TO, subject, text);
 });
 
-// only for a signed-in caller: reports are kept and rate-limited per account
+// reports are kept and rate-limited per account; `caller` may also be a function that
+// finds the signed-in account at call time, and the tool asks the user to sign in without one
 registerFeedbackTool(server, {
   product: "My Product",
   desk,

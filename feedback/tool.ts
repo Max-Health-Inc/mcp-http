@@ -21,8 +21,8 @@ export interface FeedbackToolOptions {
   /** The product name the user knows, e.g. "Legal Tools". */
   product: string;
   desk: FeedbackDesk;
-  /** The signed-in account; register the tool only when there is one. */
-  caller: FeedbackCaller;
+  /** The signed-in account, or a function that finds it at call time; without one the tool asks the user to sign in. */
+  caller: FeedbackCaller | (() => FeedbackCaller | undefined);
   serverVersion: string;
   /** Describes the optional `subject` input in the product's terms; without it the tool takes no subject. */
   subject?: string;
@@ -87,14 +87,21 @@ export function registerFeedbackTool(
       },
     },
     async (input, ctx) => {
+      const who = typeof caller === "function" ? caller() : caller;
+      if (!who) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Sign in to ${product} to send feedback.` }],
+        };
+      }
       const outcome = await desk.submit({
         kind: input.kind,
         request: input.request,
         attempted: input.attempted,
         missing: input.missing,
         severity: input.severity,
-        accountId: caller.accountId,
-        memberId: caller.memberId ?? null,
+        accountId: who.accountId,
+        memberId: who.memberId ?? null,
         subject: options.subject ? (input.subject ?? null) : null,
         client: clientOf(ctx),
         serverVersion,
