@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Added
+
+- **`@maxhealth.tech/mcp-http/feedback`: a `submit_feedback` tool for any MCP server.** The model sends the product team what the user wanted and the tools could not do (a missing capability, a bug, a wrong result or an idea), only after the user agrees. `registerFeedbackTool` registers it for a signed-in caller; `SqlFeedbackDesk` keeps reports in a D1 (SQLite) table created by `FEEDBACK_TABLE_SQL`, at most 10 per account and hour, and hands each to an optional notifier whose failure never loses the report. `feedbackInstruction` gives the sentence for the server instructions and `feedbackSummary` a plain-text summary for the team. The client name and version come from the request envelope. `zod` 4 is an optional peer dependency, needed only for this entry point.
+
 ## [0.7.5] — 2026-11-20
 
 ### Fixed

@@ -15,6 +15,10 @@
     "./cloudflare": {
       "types": "./dist/cloudflare/index.d.ts",
       "import": "./dist/cloudflare/index.js"
+    },
+    "./feedback": {
+      "types": "./dist/feedback/index.d.ts",
+      "import": "./dist/feedback/index.js"
     }
   },
   "files": [
@@ -33,14 +37,18 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test --coverage && bun run build && bun run verify:dist",
-    "verify:dist": "node -e \"const m = ['src', 'hono', 'cloudflare'].map((d) => 'dist/' + d + '/index.js').filter((f) => !require('fs').existsSync(f)); if (m.length) { console.error('missing ' + m.join(', ')); process.exit(1) }\""
+    "verify:dist": "node -e \"const m = ['src', 'hono', 'cloudflare', 'feedback'].map((d) => 'dist/' + d + '/index.js').filter((f) => !require('fs').existsSync(f)); if (m.length) { console.error('missing ' + m.join(', ')); process.exit(1) }\""
   },
   "peerDependencies": {
     "@modelcontextprotocol/server": "^2.0.0",
-    "hono": ">=4.13.5"
+    "hono": ">=4.13.5",
+    "zod": "^4.2.0"
   },
   "peerDependenciesMeta": {
     "hono": {
+      "optional": true
+    },
+    "zod": {
       "optional": true
     }
   },

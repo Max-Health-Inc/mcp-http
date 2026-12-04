@@ -5,7 +5,7 @@
     "": {
       "name": "@maxhealth.tech/mcp-http",
       "dependencies": {
-        "jose": "^6",
+        "jose": "^6.2.18",
       },
       "devDependencies": {
         "@modelcontextprotocol/server": "^2.4.0",
@@ -19,9 +19,11 @@
       "peerDependencies": {
         "@modelcontextprotocol/server": "^2.0.0",
         "hono": ">=4.13.5",
+        "zod": "^4.2.0",
       },
       "optionalPeers": [
         "hono",
+        "zod",
       ],
     },
   },
