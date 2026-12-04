@@ -158,13 +158,14 @@ Per-tool `Mcp-Param-*` headers (SEP-2243) are admitted dynamically: any such hea
 
 ## Exports
 
-The package exposes three entry points:
+The package exposes four entry points:
 
 | Import path                           | Contents                                       |
 | ------------------------------------- | ---------------------------------------------- |
 | `@maxhealth.tech/mcp-http`            | Core handler, types, and à la carte primitives |
 | `@maxhealth.tech/mcp-http/hono`       | `mcpHono()` adapter                            |
 | `@maxhealth.tech/mcp-http/cloudflare` | `mcpPagesFunction()` adapter                   |
+| `@maxhealth.tech/mcp-http/feedback`   | `submit_feedback` tool and its D1 store        |
 
 ### À la carte primitives
 
@@ -202,6 +203,37 @@ import {
   JSON_RPC_ERROR_CODES,
 } from "@maxhealth.tech/mcp-http";
 ```
+
+### Feedback
+
+`submit_feedback` lets the model send the product team what the user wanted and the tools could not do, once the user agrees. Needs `zod` 4.
+
+```ts
+import {
+  SqlFeedbackDesk,
+  feedbackInstruction,
+  feedbackSummary,
+  registerFeedbackTool,
+} from "@maxhealth.tech/mcp-http/feedback";
+
+const desk = new SqlFeedbackDesk(env.DB, async (record) => {
+  const { subject, text } = feedbackSummary(record, "My Product");
+  await sendMail(env.FEEDBACK_TO, subject, text);
+});
+
+// reports are kept and rate-limited per account; `caller` may also be a function that
+// finds the signed-in account at call time, and the tool asks the user to sign in without one
+registerFeedbackTool(server, {
+  product: "My Product",
+  desk,
+  caller: { accountId },
+  serverVersion: "1.0.0",
+  subject: "The record the feedback is about.",
+});
+// and add feedbackInstruction("My Product") to the server instructions
+```
+
+Create the table by applying `node_modules/@maxhealth.tech/mcp-http/db/feedback.sql` to the database on deploy; it is idempotent. An account can send 10 reports an hour. A notifier that fails never loses the report.
 
 ## Request lifecycle
 
