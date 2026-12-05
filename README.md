@@ -233,7 +233,7 @@ registerFeedbackTool(server, {
 // and add feedbackInstruction("My Product") to the server instructions
 ```
 
-Create the table by applying `node_modules/@maxhealth.tech/mcp-http/db/feedback.sql` to the database on deploy; it is idempotent. An account can send 10 reports an hour. A notifier that fails never loses the report.
+Create the table by applying `node_modules/@maxhealth.tech/mcp-http/db/feedback.sql` to the database on deploy; it is idempotent. An account can send 10 reports an hour. A notifier that fails never loses the report. For an admin page, the desk also lists reports (`list`, with filters, counts and paging), reads one (`get`) and changes its status (`setStatus`).
 
 ## Request lifecycle
 

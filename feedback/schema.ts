@@ -14,7 +14,8 @@ export const FeedbackSeverity = z.enum(FEEDBACK_SEVERITIES);
 export type FeedbackSeverity = z.infer<typeof FeedbackSeverity>;
 
 export const FEEDBACK_STATUSES = ["open", "planned", "done", "wontfix"] as const;
-export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+export const FeedbackStatus = z.enum(FEEDBACK_STATUSES);
+export type FeedbackStatus = z.infer<typeof FeedbackStatus>;
 
 const HOUR_MS = 3600 * 1000;
 
@@ -74,6 +75,28 @@ export interface FeedbackRecord extends Omit<NewFeedback, "attempted" | "severit
   createdAt: number;
   attempted: string;
   severity: FeedbackSeverity | null;
+}
+
+/** A stored report as the team triages it. */
+export interface FeedbackEntry extends FeedbackRecord {
+  status: FeedbackStatus;
+  updatedAt: number;
+}
+
+/** Which reports to list; an absent kind or status lists every one. */
+export interface FeedbackFilter {
+  kind?: FeedbackKind | null;
+  status?: FeedbackStatus | null;
+  limit: number;
+  offset: number;
+}
+
+export interface FeedbackListing {
+  entries: FeedbackEntry[];
+  /** Reports matching the whole filter. */
+  total: number;
+  /** For filter chips: each status under the kind filter, and each kind under the status filter. */
+  counts: { status: Record<FeedbackStatus, number>; kind: Record<FeedbackKind, number> };
 }
 
 export interface FeedbackReceipt {

@@ -1,5 +1,3 @@
-import { Database } from "bun:sqlite";
-import { readFileSync } from "node:fs";
 import { describe, it, expect } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/server";
 import { handleMcpPost } from "../src/transport.js";
@@ -9,27 +7,10 @@ import {
   feedbackInstruction,
   feedbackSummary,
   registerFeedbackTool,
-  type FeedbackDb,
   type FeedbackRecord,
 } from "../feedback/index.js";
 import { MODERN_META } from "./helpers/server.js";
-
-function sqliteDb(): { db: FeedbackDb; sqlite: Database } {
-  const sqlite = new Database(":memory:");
-  sqlite.run(readFileSync(new URL("../db/feedback.sql", import.meta.url), "utf8"));
-  const db: FeedbackDb = {
-    prepare(sql) {
-      const statement = (values: unknown[]) => ({
-        bind: (...next: unknown[]) => statement(next),
-        first: () =>
-          Promise.resolve(sqlite.query(sql).get(...(values as never[])) ?? null),
-        run: () => Promise.resolve(sqlite.query(sql).run(...(values as never[]))),
-      });
-      return statement([]);
-    },
-  };
-  return { db, sqlite };
-}
+import { sqliteDb } from "./helpers/feedback-db.js";
 
 const REPORT = {
   kind: "missing_capability",
