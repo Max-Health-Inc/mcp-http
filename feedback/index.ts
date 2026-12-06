@@ -9,14 +9,17 @@ export {
   FeedbackKind,
   FeedbackReport,
   FeedbackSeverity,
+  FeedbackStatus,
 } from "./schema.js";
 export type {
   ClientInfo,
   FeedbackDesk,
+  FeedbackEntry,
+  FeedbackFilter,
+  FeedbackListing,
   FeedbackOutcome,
   FeedbackReceipt,
   FeedbackRecord,
-  FeedbackStatus,
   NewFeedback,
 } from "./schema.js";
 export { SqlFeedbackDesk } from "./store.js";
