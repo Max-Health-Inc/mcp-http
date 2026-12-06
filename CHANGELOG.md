@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+## [0.7.7] — 2026-12-06
+
 ### Added
 
 - **Feedback triage reads on `SqlFeedbackDesk`.** `list` returns reports newest first, filtered by kind and status and paged, with the total that matches and the count of each status and kind for filter chips; `get` reads one report; `setStatus` moves a report to open, planned, done or won't fix and says whether anything changed. Reports read back as `FeedbackEntry`, which adds `status` and `updatedAt` to `FeedbackRecord`. `FeedbackStatement` gains `all()`, which D1 already has.
@@ -295,7 +297,8 @@ Each of these still works and is scheduled for removal in 0.4.0. They carry `@de
 - Full TypeScript types exported (`McpHttpHandlerConfig`, `AuthorizationServerMetadata`, `ProtectedResourceMetadata`, etc.)
 - 107 tests, 98%+ line coverage
 
-[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.6...HEAD
+[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.7...HEAD
+[0.7.7]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.3...v0.7.4
