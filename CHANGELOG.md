@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+## [0.7.8] — 2026-12-07
+
 ### Fixed
 
 - **`SqlFeedbackDesk` keeps the hourly limit under concurrent reports.** `submit` counted an account's recent reports and inserted in two statements, so reports arriving at once all passed the count and an account could store more than 10 an hour. The count is now part of the insert (`INSERT ... SELECT ... WHERE (count) < limit RETURNING id`), one statement D1 runs atomically.
@@ -305,7 +307,8 @@ Each of these still works and is scheduled for removal in 0.4.0. They carry `@de
 - Full TypeScript types exported (`McpHttpHandlerConfig`, `AuthorizationServerMetadata`, `ProtectedResourceMetadata`, etc.)
 - 107 tests, 98%+ line coverage
 
-[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.7...HEAD
+[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.8...HEAD
+[0.7.8]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.4...v0.7.5
