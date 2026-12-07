@@ -212,14 +212,20 @@ import {
 import {
   SqlFeedbackDesk,
   feedbackInstruction,
-  feedbackSummary,
+  mailFeedbackNotifier,
   registerFeedbackTool,
 } from "@maxhealth.tech/mcp-http/feedback";
 
-const desk = new SqlFeedbackDesk(env.DB, async (record) => {
-  const { subject, text } = feedbackSummary(record, "My Product");
-  await sendMail(env.FEEDBACK_TO, subject, text);
-});
+const desk = new SqlFeedbackDesk(
+  env.DB,
+  mailFeedbackNotifier({
+    product: "My Product",
+    from: "noreply@example.com",
+    to: env.FEEDBACK_TO,
+    mailer,
+    log,
+  }),
+);
 
 // reports are kept and rate-limited per account; `caller` may also be a function that
 // finds the signed-in account at call time, and the tool asks the user to sign in without one
@@ -233,7 +239,7 @@ registerFeedbackTool(server, {
 // and add feedbackInstruction("My Product") to the server instructions
 ```
 
-Create the table by applying `node_modules/@maxhealth.tech/mcp-http/db/feedback.sql` to the database on deploy; it is idempotent. An account can send 10 reports an hour. A notifier that fails never loses the report. For an admin page, the desk also lists reports (`list`, with filters, counts and paging), reads one (`get`) and changes its status (`setStatus`).
+Create the table by applying `node_modules/@maxhealth.tech/mcp-http/db/feedback.sql` to the database on deploy; it is idempotent. An account can send 10 reports an hour. A notifier that fails never loses the report; `mailFeedbackNotifier` mails `feedbackSummary(record, product)` through any mailer with `send({ from, to, subject, text })` and only logs when the mailer is `null` (no outgoing mail) or the send fails. For an admin page, the desk also lists reports (`list`, with filters, counts and paging), reads one (`get`) and changes its status (`setStatus`).
 
 ## Request lifecycle
 

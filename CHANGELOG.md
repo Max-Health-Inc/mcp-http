@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Fixed
+
+- **`SqlFeedbackDesk` keeps the hourly limit under concurrent reports.** `submit` counted an account's recent reports and inserted in two statements, so reports arriving at once all passed the count and an account could store more than 10 an hour. The count is now part of the insert (`INSERT ... SELECT ... WHERE (count) < limit RETURNING id`), one statement D1 runs atomically.
+
+### Added
+
+- **`mailFeedbackNotifier` in `@maxhealth.tech/mcp-http/feedback`.** The notifier servers wrote by hand around `feedbackSummary`: it mails the summary of each stored report to the team through any mailer whose `send({ from, to, subject, text })` resolves to `{ success }`, and logs instead of throwing when the deployment has no mailer (`mailer: null`) or the send fails.
+
 ## [0.7.7] — 2026-12-06
 
 ### Added

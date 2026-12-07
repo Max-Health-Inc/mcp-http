@@ -30,10 +30,10 @@ export interface FeedbackDb {
 /** Tells the team about stored feedback; it may fail, the report stays. */
 export type FeedbackNotifier = (record: FeedbackRecord) => Promise<void>;
 
-const INSERT = `INSERT INTO feedback (created_at, updated_at, account_id, member_id, kind, severity, request, attempted, missing, subject,
-  client_name, client_version, server_version, locale) VALUES (?1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) RETURNING id`;
+const INSERT_WITHIN_LIMIT = `INSERT INTO feedback (created_at, updated_at, account_id, member_id, kind, severity, request, attempted, missing, subject,
+  client_name, client_version, server_version, locale) SELECT ?1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13
+  WHERE (SELECT COUNT(*) FROM feedback WHERE account_id = ?2 AND created_at > ?14) < ?15 RETURNING id`;
 
-const CountRow = z.object({ n: z.number() });
 const IdRow = z.object({ id: z.number() });
 const ChangesRow = z.object({ meta: z.object({ changes: z.number() }) });
 const TallyRow = z.object({ kind: FeedbackKind, status: FeedbackStatus, n: z.number() });
@@ -97,34 +97,28 @@ export class SqlFeedbackDesk implements FeedbackDesk {
 
   async submit(entry: NewFeedback): Promise<FeedbackOutcome> {
     const now = this.clock();
-    const recent = await this.db
-      .prepare(
-        "SELECT COUNT(*) AS n FROM feedback WHERE account_id = ? AND created_at > ?",
+    const inserted = await this.db
+      .prepare(INSERT_WITHIN_LIMIT)
+      .bind(
+        now,
+        entry.accountId,
+        entry.memberId,
+        entry.kind,
+        entry.severity ?? null,
+        entry.request,
+        entry.attempted ?? "",
+        entry.missing,
+        entry.subject,
+        entry.client?.name ?? null,
+        entry.client?.version ?? null,
+        entry.serverVersion,
+        entry.locale,
+        now - FEEDBACK_POLICY.windowMs,
+        FEEDBACK_POLICY.perAccount,
       )
-      .bind(entry.accountId, now - FEEDBACK_POLICY.windowMs)
       .first();
-    if (CountRow.parse(recent).n >= FEEDBACK_POLICY.perAccount)
-      return { kind: "rate_limited" };
-    const { id } = IdRow.parse(
-      await this.db
-        .prepare(INSERT)
-        .bind(
-          now,
-          entry.accountId,
-          entry.memberId,
-          entry.kind,
-          entry.severity ?? null,
-          entry.request,
-          entry.attempted ?? "",
-          entry.missing,
-          entry.subject,
-          entry.client?.name ?? null,
-          entry.client?.version ?? null,
-          entry.serverVersion,
-          entry.locale,
-        )
-        .first(),
-    );
+    if (inserted === null) return { kind: "rate_limited" };
+    const { id } = IdRow.parse(inserted);
     if (this.notify) {
       const record: FeedbackRecord = {
         ...entry,

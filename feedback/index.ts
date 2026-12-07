@@ -31,3 +31,11 @@ export {
   registerFeedbackTool,
 } from "./tool.js";
 export type { FeedbackCaller, FeedbackToolOptions } from "./tool.js";
+export { mailFeedbackNotifier } from "./notify.js";
+export type {
+  FeedbackLog,
+  FeedbackMail,
+  FeedbackMailOptions,
+  FeedbackMailer,
+  FeedbackSendResult,
+} from "./notify.js";

@@ -8,6 +8,7 @@ import {
   feedbackSummary,
   registerFeedbackTool,
   type FeedbackRecord,
+  type NewFeedback,
 } from "../feedback/index.js";
 import { MODERN_META } from "./helpers/server.js";
 import { sqliteDb } from "./helpers/feedback-db.js";
@@ -147,6 +148,33 @@ describe("submit_feedback", () => {
 
     now += FEEDBACK_POLICY.windowMs + 1;
     expect((await call(serverWith(desk), REPORT)).isError).toBeFalsy();
+  });
+
+  it("keeps to the hourly limit when an account's reports arrive at once", async () => {
+    const { db, sqlite } = sqliteDb();
+    const desk = new SqlFeedbackDesk(db, undefined, () => 1_000_000);
+    const entry: NewFeedback = {
+      kind: "idea",
+      request: REPORT.request,
+      attempted: REPORT.attempted,
+      missing: REPORT.missing,
+      accountId: "acct-1",
+      memberId: null,
+      subject: null,
+      client: null,
+      serverVersion: "1.0.0",
+      locale: null,
+    };
+    const outcomes = await Promise.all(
+      Array.from({ length: FEEDBACK_POLICY.perAccount + 3 }, () => desk.submit(entry)),
+    );
+
+    expect(outcomes.filter((outcome) => outcome.kind === "stored")).toHaveLength(
+      FEEDBACK_POLICY.perAccount,
+    );
+    expect(sqlite.query("SELECT COUNT(*) AS n FROM feedback").get()).toEqual({
+      n: FEEDBACK_POLICY.perAccount,
+    });
   });
 
   it("tells the team about every stored report, and keeps it when telling fails", async () => {
