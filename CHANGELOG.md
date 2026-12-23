@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Added
+
+- **`remoteKeySet(jwksUri)`.** The cached jose remote key set the access-token check already used, one per JWKS URI. Apps that verify their own tokens kept the same `Map` of `createRemoteJWKSet` by hand.
+
 ## [0.7.9] — 2026-12-23
 
 ### Changed
