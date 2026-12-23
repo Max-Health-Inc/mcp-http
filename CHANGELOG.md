@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+## [0.7.9] — 2026-12-23
+
 ### Changed
 
 - **Hono 5 is supported and the `hono` peer is bounded to `^4.13.5 || ^5.0.0`.** The `./hono` adapter runs unchanged on both majors; the suite now runs on Hono 5. The open `>=4.13.5` range also accepted majors nobody had tested.
@@ -311,7 +313,8 @@ Each of these still works and is scheduled for removal in 0.4.0. They carry `@de
 - Full TypeScript types exported (`McpHttpHandlerConfig`, `AuthorizationServerMetadata`, `ProtectedResourceMetadata`, etc.)
 - 107 tests, 98%+ line coverage
 
-[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.8...HEAD
+[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.9...HEAD
+[0.7.9]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.5...v0.7.6
