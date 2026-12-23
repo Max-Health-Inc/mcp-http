@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+## [0.7.10] — 2026-12-23
+
 ### Added
 
 - **`remoteKeySet(jwksUri)`.** The cached jose remote key set the access-token check already used, one per JWKS URI. Apps that verify their own tokens kept the same `Map` of `createRemoteJWKSet` by hand.
@@ -317,7 +319,8 @@ Each of these still works and is scheduled for removal in 0.4.0. They carry `@de
 - Full TypeScript types exported (`McpHttpHandlerConfig`, `AuthorizationServerMetadata`, `ProtectedResourceMetadata`, etc.)
 - 107 tests, 98%+ line coverage
 
-[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.9...HEAD
+[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.10...HEAD
+[0.7.10]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.9...v0.7.10
 [0.7.9]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.6...v0.7.7
