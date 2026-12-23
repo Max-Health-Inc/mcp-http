@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Changed
+
+- **Hono 5 is supported and the `hono` peer is bounded to `^4.13.5 || ^5.0.0`.** The `./hono` adapter runs unchanged on both majors; the suite now runs on Hono 5. The open `>=4.13.5` range also accepted majors nobody had tested.
+
 ## [0.7.8] — 2026-12-07
 
 ### Fixed
