@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, develop, "develop/**"]
+    branches: [develop, "develop/**"]
   pull_request:
     branches: [main, develop]
 
@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   test:
+    # The promotion PR's head is the commit the push to develop already gated.
+    if: github.head_ref != 'develop'
     uses: max-network/.github/.github/workflows/check.yml@main
     with:
       runtime: bun
