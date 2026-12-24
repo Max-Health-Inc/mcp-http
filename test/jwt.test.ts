@@ -69,6 +69,15 @@ describe("extractBearer", () => {
     expect(extractBearer("  Bearer mytoken  ")).toBe("mytoken");
   });
 
+  it("returns null when the token holds whitespace", () => {
+    expect(extractBearer("Bearer abc def")).toBeNull();
+    expect(extractBearer("Bearer abc\tdef")).toBeNull();
+  });
+
+  it("returns null for undefined input", () => {
+    expect(extractBearer(undefined)).toBeNull();
+  });
+
   it("handles a realistic JWT token", () => {
     const jwt = makeJwt({ sub: "user", exp: nowSec() + 300 });
     expect(extractBearer(`Bearer ${jwt}`)).toBe(jwt);

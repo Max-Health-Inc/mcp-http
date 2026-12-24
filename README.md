@@ -175,7 +175,7 @@ For advanced use cases, individual building blocks are re-exported from the main
 ```ts
 import {
   // JWT utilities
-  extractBearer, // (header: string | null) => string | null
+  extractBearer, // (header: string | null | undefined) => string | null
   isJwtExpired, // (token: string) => boolean
 
   // Upstream fetch helper
