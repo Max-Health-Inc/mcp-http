@@ -73,3 +73,11 @@ describe("@maxhealth.tech/mcp-http/verify", () => {
     expect(root.remoteKeySet(JWKS_URI)).toBe(remoteKeySet(JWKS_URI));
   });
 });
+
+describe("extractBearer on the verify entry", () => {
+  it("reads a bearer without loading the MCP server", async () => {
+    const { extractBearer } = await import("../verify/index.js");
+    expect(extractBearer("bearer abc.def")).toBe("abc.def");
+    expect(extractBearer("Basic abc")).toBeNull();
+  });
+});

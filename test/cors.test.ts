@@ -221,25 +221,25 @@ describe("handlePreflight", () => {
   const optionsReq = new Request("https://api.example.com/mcp", { method: "OPTIONS" });
 
   it("returns 204 for OPTIONS with default CORS config", () => {
-    const res = handlePreflight(optionsReq, {});
-    expect(res?.status).toBe(204);
+    const res: Response = handlePreflight(optionsReq, {});
+    expect(res.status).toBe(204);
   });
 
   it("sets Access-Control-Allow-Methods", () => {
     const res = handlePreflight(optionsReq, {});
-    const methods = res?.headers.get("Access-Control-Allow-Methods") ?? "";
+    const methods = res.headers.get("Access-Control-Allow-Methods") ?? "";
     expect(methods).toContain("POST");
     expect(methods).toContain("OPTIONS");
   });
 
   it("sets Access-Control-Max-Age to 600 by default", () => {
     const res = handlePreflight(optionsReq, {});
-    expect(res?.headers.get("Access-Control-Max-Age")).toBe("600");
+    expect(res.headers.get("Access-Control-Max-Age")).toBe("600");
   });
 
   it("uses custom maxAge when provided", () => {
     const res = handlePreflight(optionsReq, { maxAge: 3600 });
-    expect(res?.headers.get("Access-Control-Max-Age")).toBe("3600");
+    expect(res.headers.get("Access-Control-Max-Age")).toBe("3600");
   });
 
   it("returns null when cors is false", () => {
@@ -249,10 +249,10 @@ describe("handlePreflight", () => {
   it("advertises the given methods for a route the MCP handler does not own", () => {
     const tokenReq = new Request("https://api.example.com/token", { method: "OPTIONS" });
     expect(
-      handlePreflight(tokenReq, {})?.headers.get("Access-Control-Allow-Methods"),
+      handlePreflight(tokenReq, {}).headers.get("Access-Control-Allow-Methods"),
     ).toBe("OPTIONS");
     const res = handlePreflight(tokenReq, {}, { methods: ["GET", "POST"] });
-    expect(res?.headers.get("Access-Control-Allow-Methods")).toBe("GET, POST, OPTIONS");
+    expect(res.headers.get("Access-Control-Allow-Methods")).toBe("GET, POST, OPTIONS");
   });
 });
 
@@ -299,9 +299,7 @@ const preflightTo = (url: string, requestHeaders?: string): Response => {
   if (requestHeaders !== undefined) {
     init.headers = { "Access-Control-Request-Headers": requestHeaders };
   }
-  const res = handlePreflight(new Request(url, init), {});
-  if (res === null) throw new Error("expected a preflight response");
-  return res;
+  return handlePreflight(new Request(url, init), {});
 };
 
 const allowedHeaders = (res: Response | null): string[] => {
@@ -384,7 +382,7 @@ describe("preflight Allow-Methods agrees with the handler per route", () => {
   it("honours a custom mcpPath", () => {
     const req = new Request("https://api.example.com/rpc", { method: "OPTIONS" });
     const res = handlePreflight(req, {}, { mcpPath: "/rpc" });
-    expect(res?.headers.get("Access-Control-Allow-Methods")).toBe("POST, OPTIONS");
+    expect(res.headers.get("Access-Control-Allow-Methods")).toBe("POST, OPTIONS");
   });
 
   it("no longer advertises DELETE, which the handler rejects with 405", () => {
