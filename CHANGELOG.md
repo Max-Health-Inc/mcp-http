@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+## [0.8.0] — 2026-12-24
+
 ### Added
 
 - **`ctx.claims` in `createServer`.** With `verifyAccessTokens`, the factory receives the verified token's claims next to the raw bearer, so a server reads who is calling without verifying the token a second time. Absent when tokens are not verified.
@@ -326,7 +328,8 @@ Each of these still works and is scheduled for removal in 0.4.0. They carry `@de
 - Full TypeScript types exported (`McpHttpHandlerConfig`, `AuthorizationServerMetadata`, `ProtectedResourceMetadata`, etc.)
 - 107 tests, 98%+ line coverage
 
-[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.10...HEAD
+[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.10...v0.8.0
 [0.7.10]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.9...v0.7.10
 [0.7.9]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.7...v0.7.8
