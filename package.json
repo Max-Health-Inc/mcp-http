@@ -50,6 +50,9 @@
     "zod": "^4.2.0"
   },
   "peerDependenciesMeta": {
+    "@modelcontextprotocol/server": {
+      "optional": true
+    },
     "hono": {
       "optional": true
     },

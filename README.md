@@ -30,7 +30,7 @@ npm install @maxhealth.tech/mcp-http @modelcontextprotocol/server
 pnpm add @maxhealth.tech/mcp-http @modelcontextprotocol/server
 ```
 
-`@modelcontextprotocol/server` is a **peer dependency** (^2.0.0).
+`@modelcontextprotocol/server` is a **peer dependency** (^2.0.0), marked optional so code that imports only `@maxhealth.tech/mcp-http/verify` does not install it. Every other entry point needs it: list it in your own dependencies.
 `hono` is an **optional peer dependency** (≥ 4.12.0) — only needed for the `/hono` adapter.
 
 > **Upgrading from 0.2.x?** The peer moved from the retired monolithic

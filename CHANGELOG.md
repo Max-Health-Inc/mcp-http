@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Changed
+
+- **`@modelcontextprotocol/server` is an optional peer.** Packages that import only `@maxhealth.tech/mcp-http/verify` (`extractBearer`, `remoteKeySet`, `verifyAccessToken`) no longer install the MCP SDK. Every other entry point still needs it, so list it in your own dependencies; package managers stop adding it for you.
+
 ## [0.8.2] — 2026-12-24
 
 ### Changed
