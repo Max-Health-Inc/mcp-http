@@ -158,6 +158,16 @@ export interface PreflightRouteOptions {
  */
 export function handlePreflight(
   req: Request,
+  corsConfig: CorsOptions,
+  options?: PreflightRouteOptions,
+): Response;
+export function handlePreflight(
+  req: Request,
+  corsConfig: false | CorsOptions,
+  options?: PreflightRouteOptions,
+): Response | null;
+export function handlePreflight(
+  req: Request,
   corsConfig: false | CorsOptions,
   options: PreflightRouteOptions = {},
 ): Response | null {

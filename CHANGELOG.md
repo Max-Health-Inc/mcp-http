@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Added
+
+- **`extractBearer` in `@maxhealth.tech/mcp-http/verify`.** Servers that only read a bearer get it without loading `@modelcontextprotocol/server`.
+
+### Changed
+
+- **`handlePreflight(req, corsOptions)` is typed `Response` when CORS options are given.** Only `corsConfig: false` can answer `null`, so callers passing options no longer need a null check.
+
 ## [0.8.0] — 2026-12-24
 
 ### Added
