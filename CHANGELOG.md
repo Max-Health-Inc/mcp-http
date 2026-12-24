@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Changed
+
+- **`extractBearer` returns `null` for a token that holds whitespace.** RFC 6750 `b64token` has none, so `Bearer abc def` no longer yields `abc def`.
+- **`extractBearer` accepts `undefined`.** Framework header getters that answer `string | undefined` pass straight through.
+
 ## [0.8.1] — 2026-12-24
 
 ### Added

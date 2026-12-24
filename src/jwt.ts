@@ -2,14 +2,15 @@
 
 const CLOCK_SKEW_SECONDS = 30;
 
-/** Extract the Bearer token from an `Authorization` header, or `null` when absent, another scheme, or empty. */
-export function extractBearer(authorizationHeader: string | null): string | null {
+/** The Bearer token of an `Authorization` header, or `null` when absent, another scheme, empty, or holding whitespace (RFC 6750 §2.1). */
+export function extractBearer(
+  authorizationHeader: string | null | undefined,
+): string | null {
   if (!authorizationHeader) return null;
   const trimmed = authorizationHeader.trim();
-  // Case-insensitive per RFC 6750 §2.1
   if (!trimmed.toLowerCase().startsWith("bearer ")) return null;
   const token = trimmed.slice("bearer ".length).trim();
-  return token.length > 0 ? token : null;
+  return token.length > 0 && !/\s/.test(token) ? token : null;
 }
 
 /** Unverified payload decode; unexported so an unverified claim never reaches an authorization decision. */
