@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "bun:test";
 import { SignJWT, exportJWK, generateKeyPair, type CryptoKey, type JWK } from "jose";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { remoteKeySet, verifyAccessToken } from "../verify/index.js";
 
 const ISSUER = "https://idp.example.org";
@@ -79,5 +81,30 @@ describe("extractBearer on the verify entry", () => {
     const { extractBearer } = await import("../verify/index.js");
     expect(extractBearer("bearer abc.def")).toBe("abc.def");
     expect(extractBearer("Basic abc")).toBeNull();
+  });
+});
+
+function runtimeImports(file: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(file)) return new Set();
+  seen.add(file);
+  const found = new Set<string>();
+  const scanned = new Bun.Transpiler({ loader: "ts" }).scanImports(
+    readFileSync(file, "utf8"),
+  );
+  for (const { path } of scanned) {
+    if (!path.startsWith(".")) {
+      found.add(path);
+      continue;
+    }
+    const next = resolve(dirname(file), path.replace(/\.js$/, ".ts"));
+    for (const nested of runtimeImports(next, seen)) found.add(nested);
+  }
+  return found;
+}
+
+describe("verify entry dependencies", () => {
+  it("loads no module of the MCP SDK at runtime", () => {
+    const packages = [...runtimeImports(resolve(import.meta.dir, "../verify/index.ts"))];
+    expect(packages).toEqual(["jose"]);
   });
 });
