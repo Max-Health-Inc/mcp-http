@@ -120,18 +120,18 @@ Deno.serve(handler);
 
 `createMcpHttpHandler(config)` accepts a `McpHttpHandlerConfig` object:
 
-| Option                        | Type                                 | Default           | Description                                                                                                                                                                       |
-| ----------------------------- | ------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `authorizationServer`         | `string`                             | **(required)**    | OAuth Authorization Server URL (issuer). Trailing slash is stripped automatically. Populates `authorization_servers` in the protected-resource metadata.                          |
-| `createServer`                | `(token, ctx) => McpServer`          | **(required)**    | Factory called per-request after Bearer extraction. Receives the raw token and a `PlatformCtx`. May be async.                                                                     |
-| `mcpPath`                     | `string`                             | `"/mcp"`          | Path the MCP endpoint listens on. Must start with `/`. Also used as the `resource` path in the RFC 9728 metadata.                                                                 |
-| `earlyRejectExpiredTokens`    | `boolean`                            | `true`            | Reject JWTs with expired `exp` before hitting upstream. Set `false` for opaque tokens.                                                                                            |
-| `cors`                        | `CorsOptions \| false`               | `{ origin: "*" }` | CORS configuration. Set `false` to disable.                                                                                                                                       |
-| `authorizationServerMetadata` | `AuthorizationServerMetadata`        | —                 | If provided, serves at `GET /.well-known/oauth-authorization-server`. Takes precedence over `discoverAuthorizationServer`.                                                        |
-| `discoverAuthorizationServer` | `boolean`                            | `false`           | When `true`, fetches and proxies the AS metadata from `{authorizationServer}/.well-known/oauth-authorization-server`. Result is cached; failures are retried on the next request. |
-| `protectedResourceMetadata`   | `Partial<ProtectedResourceMetadata>` | —                 | Extra fields merged into the protected-resource metadata (`resource` and `authorization_servers` cannot be overridden).                                                           |
-| `onRequest`                   | `(event) => void`                    | —                 | Observability hook called once per request with outcome, status, and duration.                                                                                                    |
-| `onError`                     | `(err, req) => Response?`            | —                 | Error hook. Return a `Response` to override the default JSON-RPC 500.                                                                                                             |
+| Option                        | Type                                 | Default           | Description                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `authorizationServer`         | `string`                             | **(required)**    | OAuth Authorization Server URL (issuer). Trailing slash is stripped automatically. Populates `authorization_servers` in the protected-resource metadata.                                  |
+| `createServer`                | `(token, ctx) => McpServer`          | **(required)**    | Factory called per-request after Bearer extraction. Receives the raw token and a `PlatformCtx`, whose `claims` hold the verified token's claims under `verifyAccessTokens`. May be async. |
+| `mcpPath`                     | `string`                             | `"/mcp"`          | Path the MCP endpoint listens on. Must start with `/`. Also used as the `resource` path in the RFC 9728 metadata.                                                                         |
+| `earlyRejectExpiredTokens`    | `boolean`                            | `true`            | Reject JWTs with expired `exp` before hitting upstream. Set `false` for opaque tokens.                                                                                                    |
+| `cors`                        | `CorsOptions \| false`               | `{ origin: "*" }` | CORS configuration. Set `false` to disable.                                                                                                                                               |
+| `authorizationServerMetadata` | `AuthorizationServerMetadata`        | —                 | If provided, serves at `GET /.well-known/oauth-authorization-server`. Takes precedence over `discoverAuthorizationServer`.                                                                |
+| `discoverAuthorizationServer` | `boolean`                            | `false`           | When `true`, fetches and proxies the AS metadata from `{authorizationServer}/.well-known/oauth-authorization-server`. Result is cached; failures are retried on the next request.         |
+| `protectedResourceMetadata`   | `Partial<ProtectedResourceMetadata>` | —                 | Extra fields merged into the protected-resource metadata (`resource` and `authorization_servers` cannot be overridden).                                                                   |
+| `onRequest`                   | `(event) => void`                    | —                 | Observability hook called once per request with outcome, status, and duration.                                                                                                            |
+| `onError`                     | `(err, req) => Response?`            | —                 | Error hook. Return a `Response` to override the default JSON-RPC 500.                                                                                                                     |
 
 ### CORS options
 
@@ -158,14 +158,15 @@ Per-tool `Mcp-Param-*` headers (SEP-2243) are admitted dynamically: any such hea
 
 ## Exports
 
-The package exposes four entry points:
+The package exposes five entry points:
 
-| Import path                           | Contents                                       |
-| ------------------------------------- | ---------------------------------------------- |
-| `@maxhealth.tech/mcp-http`            | Core handler, types, and à la carte primitives |
-| `@maxhealth.tech/mcp-http/hono`       | `mcpHono()` adapter                            |
-| `@maxhealth.tech/mcp-http/cloudflare` | `mcpPagesFunction()` adapter                   |
-| `@maxhealth.tech/mcp-http/feedback`   | `submit_feedback` tool and its D1 store        |
+| Import path                           | Contents                                                          |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| `@maxhealth.tech/mcp-http`            | Core handler, types, and à la carte primitives                    |
+| `@maxhealth.tech/mcp-http/hono`       | `mcpHono()` adapter                                               |
+| `@maxhealth.tech/mcp-http/cloudflare` | `mcpPagesFunction()` adapter                                      |
+| `@maxhealth.tech/mcp-http/feedback`   | `submit_feedback` tool and its D1 store                           |
+| `@maxhealth.tech/mcp-http/verify`     | `remoteKeySet`, `verifyAccessToken`; does not load the MCP server |
 
 ### À la carte primitives
 
@@ -196,6 +197,13 @@ import {
 
   // Transport
   handleMcpPost, // (options: HandleMcpPostOptions) => Promise<Response>
+
+  // Access tokens
+  remoteKeySet, // (jwksUri: string) => JWTVerifyGetKey, one cached key set per URI
+  verifyAccessToken, // (token, { jwksUri, issuers, audience?, requiredClaims? }) => Promise<JWTPayload>
+
+  // Tool results
+  toolText, // (text: string, { isError? }?) => CallToolResult with one text block
 
   // JSON-RPC errors
   toJsonRpcErrorBody,

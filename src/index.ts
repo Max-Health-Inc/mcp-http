@@ -13,7 +13,10 @@ export type {
 
 export { extractBearer, isJwtExpired } from "./jwt.js";
 export { forwardBearer } from "./fetch.js";
-export { remoteKeySet } from "./verify.js";
+export { remoteKeySet, verifyAccessToken } from "./verify.js";
+export type { AccessTokenExpectations } from "./verify.js";
+export { toolText } from "./tool-result.js";
+export type { ToolTextOptions } from "./tool-result.js";
 export type { FetchFn } from "./fetch.js";
 export {
   applyCors,

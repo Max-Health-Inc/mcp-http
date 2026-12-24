@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+### Added
+
+- **`ctx.claims` in `createServer`.** With `verifyAccessTokens`, the factory receives the verified token's claims next to the raw bearer, so a server reads who is calling without verifying the token a second time. Absent when tokens are not verified.
+- **`toolText(text, { isError })`.** A tool result with one text block. A failed call sets `isError: true` and keeps the message as written, with no `Error: ` prefix; the flag is what tells the host the call failed.
+- **`verifyAccessToken(token, { jwksUri, issuers, audience, requiredClaims })`.** The access-token check the handler runs, returning the claims and throwing jose's error when the token fails.
+- **`@maxhealth.tech/mcp-http/verify`.** `remoteKeySet` and `verifyAccessToken` without the MCP transport, for code that verifies tokens where `@modelcontextprotocol/server` is not loaded.
+
 ## [0.7.10] — 2026-12-23
 
 ### Added

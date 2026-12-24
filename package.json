@@ -1,6 +1,6 @@
 {
   "name": "@maxhealth.tech/mcp-http",
-  "version": "0.7.10",
+  "version": "0.8.0",
   "type": "module",
   "description": "OAuth, CORS and observability layer for MCP HTTP servers on edge runtimes, built on @modelcontextprotocol/server",
   "exports": {
@@ -19,6 +19,10 @@
     "./feedback": {
       "types": "./dist/feedback/index.d.ts",
       "import": "./dist/feedback/index.js"
+    },
+    "./verify": {
+      "types": "./dist/verify/index.d.ts",
+      "import": "./dist/verify/index.js"
     }
   },
   "files": [
@@ -38,7 +42,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test --coverage && bun run build && bun run verify:dist",
-    "verify:dist": "node -e \"const m = ['src', 'hono', 'cloudflare', 'feedback'].map((d) => 'dist/' + d + '/index.js').filter((f) => !require('fs').existsSync(f)); if (m.length) { console.error('missing ' + m.join(', ')); process.exit(1) }\""
+    "verify:dist": "node -e \"const m = ['src', 'hono', 'cloudflare', 'feedback', 'verify'].map((d) => 'dist/' + d + '/index.js').filter((f) => !require('fs').existsSync(f)); if (m.length) { console.error('missing ' + m.join(', ')); process.exit(1) }\""
   },
   "peerDependencies": {
     "@modelcontextprotocol/server": "^2.0.0",

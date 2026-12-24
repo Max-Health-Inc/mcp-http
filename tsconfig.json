@@ -15,5 +15,12 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "hono/**/*", "cloudflare/**/*", "feedback/**/*", "test/**/*"]
+  "include": [
+    "src/**/*",
+    "hono/**/*",
+    "cloudflare/**/*",
+    "feedback/**/*",
+    "verify/**/*",
+    "test/**/*"
+  ]
 }
