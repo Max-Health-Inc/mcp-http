@@ -9,7 +9,8 @@ import { isAuthorizationServerMetadata } from "./types.js";
 import { handlePreflight, isOriginAllowed, withCors } from "./cors.js";
 import { extractBearer, isJwtExpired, jwtNamesAudience } from "./jwt.js";
 import { handleMcpPost } from "./transport.js";
-import { isVerifiedAccessToken } from "./verify.js";
+import { verifyAccessToken } from "./verify.js";
+import type { JWTPayload } from "jose";
 import type { HandleMcpPostOptions } from "./transport.js";
 import {
   PROTECTED_RESOURCE_PATH,
@@ -264,6 +265,7 @@ export function buildHandler<Env = unknown>(
     // -----------------------------------------------------------------------
     if (pathname === mcpPath && req.method === "POST") {
       let token: string | null = null;
+      let claims: JWTPayload | null = null;
 
       if (authorizationServer !== null) {
         token = extractBearer(req.headers.get("Authorization"));
@@ -296,15 +298,15 @@ export function buildHandler<Env = unknown>(
               "error",
             );
           }
-          const verified = await isVerifiedAccessToken(token, {
+          claims = await verifyAccessToken(token, {
             jwksUri: metadata.jwks_uri,
             issuers: [
               metadata.issuer,
               ...(await trustedIssuers(config.verifyAccessTokens)),
             ],
             ...(config.requireResourceAudience === true ? { audience: resourceUrl } : {}),
-          });
-          if (!verified) {
+          }).catch(() => null);
+          if (claims === null) {
             return respond(
               unauthorizedResponse(
                 req,
@@ -329,7 +331,11 @@ export function buildHandler<Env = unknown>(
         }
       }
 
-      const ctx: PlatformCtx<Env> = { request: req, ...platformCtx };
+      const ctx: PlatformCtx<Env> = {
+        request: req,
+        ...platformCtx,
+        ...(claims === null ? {} : { claims }),
+      };
 
       // The factory is handed to the SDK rather than invoked here: it calls it
       // once per serving unit, per era. A throw from it surfaces through

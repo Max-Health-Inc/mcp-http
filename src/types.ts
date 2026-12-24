@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { JWTPayload } from "jose";
 
 /** RFC 9728 §3 — Protected Resource Metadata document. */
 export interface ProtectedResourceMetadata {
@@ -46,6 +47,8 @@ export interface PlatformCtx<Env = unknown> {
   request: Request;
   env?: Env;
   waitUntil?: (promise: Promise<unknown>) => void;
+  /** The bearer's claims, present only when `verifyAccessTokens` verified it. */
+  claims?: Readonly<JWTPayload>;
 }
 
 export type CorsOriginFn = (req: Request) => string | null;
@@ -93,7 +96,7 @@ export interface McpHttpHandlerConfig<Env = unknown> {
   /** Path the MCP endpoint listens on; must start with `/`. Default: `"/mcp"`. */
   mcpPath?: string;
 
-  /** Per-request server factory; receives the raw Bearer token, or `null` without `authorizationServer`. */
+  /** Per-request server factory; receives the raw Bearer token, or `null` without `authorizationServer`, and its verified claims in `ctx.claims`. */
   createServer: (
     bearerToken: string | null,
     ctx: PlatformCtx<Env>,

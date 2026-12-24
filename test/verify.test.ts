@@ -125,6 +125,30 @@ describe("verifyAccessTokens", () => {
     expect(res.status).not.toBe(401);
   });
 
+  it("hands the verified claims to createServer", async () => {
+    const seen: unknown[] = [];
+    const res = await handler({
+      createServer: (_token, ctx) => {
+        seen.push(ctx.claims);
+        return emptyServer();
+      },
+    })(call(await token({ iss: AS, aud: RESOURCE, sub: "u1", roles: ["reader"] })));
+    expect(res.status).not.toBe(401);
+    expect(seen[0]).toMatchObject({ iss: AS, sub: "u1", roles: ["reader"] });
+  });
+
+  it("hands no claims to createServer when tokens are not verified", async () => {
+    const seen: unknown[] = [];
+    await handler({
+      verifyAccessTokens: false,
+      createServer: (_token, ctx) => {
+        seen.push("claims" in ctx);
+        return emptyServer();
+      },
+    })(call(await token({ iss: AS, aud: RESOURCE, sub: "u1" })));
+    expect(seen).toEqual([false]);
+  });
+
   it("refuses to serve when the signing keys cannot be located", async () => {
     const res = await createMcpHttpHandler({
       authorizationServer: AS,

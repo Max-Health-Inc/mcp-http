@@ -1,4 +1,9 @@
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
+import {
+  createRemoteJWKSet,
+  jwtVerify,
+  type JWTPayload,
+  type JWTVerifyGetKey,
+} from "jose";
 
 const CLOCK_SKEW_SECONDS = 30;
 
@@ -17,22 +22,20 @@ export interface AccessTokenExpectations {
   jwksUri: string;
   issuers: readonly string[];
   audience?: string;
+  /** Claims the token must carry besides `exp`, e.g. `["sub"]`. */
+  requiredClaims?: readonly string[];
 }
 
-/** True when the JWT's signature verifies against `jwksUri` and its `iss`, `exp` and `aud` hold. */
-export async function isVerifiedAccessToken(
+/** The claims of a JWT whose signature verifies against `jwksUri` and whose `iss`, `exp` and `aud` hold; throws jose's error otherwise. */
+export async function verifyAccessToken(
   token: string,
   expected: AccessTokenExpectations,
-): Promise<boolean> {
-  try {
-    await jwtVerify(token, remoteKeySet(expected.jwksUri), {
-      issuer: [...expected.issuers],
-      requiredClaims: ["exp"],
-      clockTolerance: CLOCK_SKEW_SECONDS,
-      ...(expected.audience !== undefined ? { audience: expected.audience } : {}),
-    });
-    return true;
-  } catch {
-    return false;
-  }
+): Promise<JWTPayload> {
+  const { payload } = await jwtVerify(token, remoteKeySet(expected.jwksUri), {
+    issuer: [...expected.issuers],
+    requiredClaims: ["exp", ...(expected.requiredClaims ?? [])],
+    clockTolerance: CLOCK_SKEW_SECONDS,
+    ...(expected.audience !== undefined ? { audience: expected.audience } : {}),
+  });
+  return payload;
 }

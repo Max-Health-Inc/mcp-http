@@ -4,6 +4,7 @@ import {
   type ServerContext,
 } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { toolText } from "../src/tool-result.js";
 import {
   FEEDBACK_LIMITS,
   FeedbackReport,
@@ -89,10 +90,7 @@ export function registerFeedbackTool(
     async (input, ctx) => {
       const who = typeof caller === "function" ? caller() : caller;
       if (!who) {
-        return {
-          isError: true,
-          content: [{ type: "text", text: `Sign in to ${product} to send feedback.` }],
-        };
+        return toolText(`Sign in to ${product} to send feedback.`, { isError: true });
       }
       const outcome = await desk.submit({
         kind: input.kind,
@@ -108,23 +106,15 @@ export function registerFeedbackTool(
         locale: options.locale ?? null,
       });
       if (outcome.kind === "rate_limited") {
-        return {
-          isError: true,
-          content: [
-            {
-              type: "text",
-              text: "This account has sent a lot of feedback in the last hour. Please try again later.",
-            },
-          ],
-        };
+        return toolText(
+          "This account has sent a lot of feedback in the last hour. Please try again later.",
+          { isError: true },
+        );
       }
       return {
-        content: [
-          {
-            type: "text",
-            text: `Thanks, the ${product} team got your feedback #${String(outcome.id)}.`,
-          },
-        ],
+        ...toolText(
+          `Thanks, the ${product} team got your feedback #${String(outcome.id)}.`,
+        ),
         structuredContent: { id: outcome.id, status: outcome.status },
       };
     },
