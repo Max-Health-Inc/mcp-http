@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Add new entries directly below. Keep this line: it makes a release merge conflict rather than file them under a published version. -->
 
+## [0.8.2] — 2026-12-24
+
 ### Changed
 
 - **`extractBearer` returns `null` for a token that holds whitespace.** RFC 6750 `b64token` has none, so `Bearer abc def` no longer yields `abc def`.
@@ -343,7 +345,8 @@ Each of these still works and is scheduled for removal in 0.4.0. They carry `@de
 - Full TypeScript types exported (`McpHttpHandlerConfig`, `AuthorizationServerMetadata`, `ProtectedResourceMetadata`, etc.)
 - 107 tests, 98%+ line coverage
 
-[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.10...v0.8.0
 [0.7.10]: https://github.com/Max-Health-Inc/mcp-http/compare/v0.7.9...v0.7.10
